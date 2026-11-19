@@ -207,6 +207,13 @@
     var t = now(); return t > at(plan, hm(plan.start)) - 900000 && t < at(plan, hm(plan.end));
   };
 
+  // Từ 4 phút trước giờ phát tới hết giờ: bản tin phía sau không phát video (tv/index.html hỏi hàm này).
+  // TV chỉ có một bộ giải mã/quyền âm thanh: video bản tin chạy là bài nhạc bị ngắt, rồi tua lại vì lệch giờ.
+  window.nhacYen = function () {
+    if (!plan || !plan.items || !plan.items.length) return false;
+    var t = now(); return t > at(plan, hm(plan.start)) - 240000 && t < at(plan, hm(plan.end));
+  };
+
   function nextIdx(p, t, s) {             // bài đang phát hoặc sắp tới lượt: tải trước nhất
     var el = (t - s) / 1000, k;
     for (k = 0; k < p.items.length; k++) if (el < p.items[k].at + p.items[k].duration) return k;

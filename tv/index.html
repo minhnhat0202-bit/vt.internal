@@ -337,9 +337,9 @@ if (location.hash === '#ua') { document.addEventListener('DOMContentLoaded', fun
 </script>
 <script src="../media.js"></script>
 <script src="content.js"></script>
-<script src="../news/config.js?v=20261119b"></script>
-<script src="../news/shared.js?v=20261119b"></script>
-<script src="music.js?v=20261119b"></script>
+<script src="../news/config.js?v=20261119c"></script>
+<script src="../news/shared.js?v=20261119c"></script>
+<script src="music.js?v=20261119c"></script>
 <script>
 // Chạy sau khi ghép tin các phòng đã duyệt (news/, Apps Script) vào window.TV. ?preview=1 = khung xem trước của trang gửi tin, trang duyệt.
 function bootTV(PREVIEW) {
@@ -577,6 +577,8 @@ function bootTV(PREVIEW) {
     if (location.protocol === 'file:') return;
     fetch(ROOT + 'media.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.length !== undefined) setMedia(j); }).catch(() => {});
   }
+  // Giờ nhạc giải lao (music.js) hoặc đang Trình chiếu: bản tin không phát video, không tải video, để khỏi ngắt tiếng
+  const tvYen = () => !!((window.nhacYen && window.nhacYen()) || (window.chieuMo && window.chieuMo()));
   function stopVideo() { if (curVideo) { try { curVideo.pause(); } catch (e) {} curVideo.remove(); curVideo = null; } }
   const VBLOB = {};   // src → blob URL của video đã tải xong
   function playVideo(src, maxSeconds, onDone) {
@@ -597,6 +599,7 @@ function bootTV(PREVIEW) {
     const mi = mIdx, m = media[mi];
     $('media-count').textContent = shownCount() + ' / ' + media.length;
     const bg = $('media-bg'); bg.style.backgroundImage = 'url("' + imgUrl(m.id, 200) + '")'; bg.classList.add('on');
+    if (m.type === 'video' && tvYen()) { mTimer = setTimeout(nextMedia, 300); return; }
     if (m.type === 'video') { playVideo(vidUrl(m), VIDEO_MAX_SECONDS, () => { if (mediaOn) nextMedia(); }); return; }
     stopVideo();
     const pre = new Image();
@@ -649,6 +652,7 @@ function bootTV(PREVIEW) {
   let vBusy = false;
   function prepVideos() {
     if (vBusy || !window.VTNews || !VTNews.videoBlob) return;
+    if (tvYen()) { setTimeout(prepVideos, 5 * 60000); return; }
     const jobs = [], keep = {};
     STORIES.forEach((st) => (st.videos || []).forEach((v) => { keep[v.id] = 1; if (!v.url && !v.bad) jobs.push({ st, v }); }));
     if (vStore) caches.open(VCACHE).then((c) => c.keys().then((ks) => ks.forEach((k) => { if (!keep[k.url.split('/vt-video/')[1]]) c.delete(k); }))).catch(() => {});
@@ -703,6 +707,7 @@ function bootTV(PREVIEW) {
     if (r !== run) return;
     const items = st.items; if (k >= items.length) return;           // hết danh sách: giữ mục cuối tới hết tin
     const it = items[k];
+    if (it.type === 'video' && tvYen()) return showItems(st, k + 1, r);   // giờ nhạc / Trình chiếu: bỏ video, chiếu ảnh
     if (it.type === 'video') { pauseMedia(); $('media-count').textContent = ''; $('media-bg').classList.remove('on'); playVideo(R(it.src), it.seconds || VIDEO_MAX_SECONDS, () => showItems(st, k + 1, r)); return; }
     showStill(R(it.src));
     if (it.seconds) mTimer = setTimeout(() => showItems(st, k + 1, r), it.seconds * 1000);
@@ -843,6 +848,7 @@ function bootTV(PREVIEW) {
     var s = Math.max(0, Math.ceil((x.b - n) / 1000)); left.textContent = 'Còn ' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
   }
   // không tự tải lại trang từ 10 phút trước tới hết giờ trình chiếu
+  window.chieuMo = function () { return !!cur; };
   window.chieuGiu = function () { var n = Date.now(); return L.some(function (x) { return n >= x.a - 600000 && n < x.b; }); };
   tick(); setInterval(tick, 1000);
 })();
