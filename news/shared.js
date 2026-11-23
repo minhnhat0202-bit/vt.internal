@@ -183,7 +183,8 @@
       mergeInto(TV, items);
       if (draft) {
         var x = toTV(draft, true);
-        x.stories.forEach(function (s) { if (s.pin) TV.STORIES.unshift(s); else TV.DEPT_NEWS.unshift(s); });
+        // xem trước luôn hiện tin đang mở, kể cả khi đã hết hạn chiếu
+        x.stories.forEach(function (s) { s.until = ''; if (s.pin) TV.STORIES.unshift(s); else TV.DEPT_NEWS.unshift(s); });
         TV.AGENDA = TV.AGENDA.concat(x.agenda);
         TV.TICKER = x.ticker.concat(TV.TICKER);
       }

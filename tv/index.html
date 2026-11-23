@@ -338,7 +338,7 @@ if (location.hash === '#ua') { document.addEventListener('DOMContentLoaded', fun
 <script src="../media.js"></script>
 <script src="content.js"></script>
 <script src="../news/config.js?v=20261119c"></script>
-<script src="../news/shared.js?v=20261119c"></script>
+<script src="../news/shared.js?v=20261123"></script>
 <script src="music.js?v=20261119c"></script>
 <script>
 // Chạy sau khi ghép tin các phòng đã duyệt (news/, Apps Script) vào window.TV. ?preview=1 = khung xem trước của trang gửi tin, trang duyệt.
@@ -718,7 +718,10 @@ function bootTV(PREVIEW) {
     return STORY_SECONDS * 1000;
   }
   function showStory(i) {
-    if (!STORIES.length) return;
+    if (!STORIES.length) {                                            // hết tin (mọi tin đã quá hạn): báo trống thay vì để lỗi
+      if (!$('media').querySelector('.empty-media')) $('media').insertAdjacentHTML('beforeend', '<div class="empty-media">Chưa có tin tiêu điểm.</div>');
+      return;
+    }
     sIdx = ((i % STORIES.length) + STORIES.length) % STORIES.length; storyT0 = performance.now();
     const st = STORIES[sIdx], r = ++run;
     pauseMedia(); clearTimeout(mTimer);
@@ -729,6 +732,7 @@ function bootTV(PREVIEW) {
     else showStill(R(st.image || ''));
   }
   function storyLoop(now) {
+    if (!STORIES.length) return;
     const p = Math.min(1, (now - storyT0) / storyMs(STORIES[sIdx]));
     const pb = $('pb'); if (pb) pb.style.width = (p * 100) + '%';
     if (p >= 1) showStory(sIdx + 1);
