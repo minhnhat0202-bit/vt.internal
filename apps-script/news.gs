@@ -303,7 +303,7 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 const M_SHEET = 'Nhạc';
 const M_COLS = ['id', 'createdAt', 'updatedAt', 'status', 'dept', 'title', 'artist', 'sender', 'json'];
 const MUSIC = {
-  start: '16:00', end: '16:30', days: [1, 2, 3, 4, 5], lockMin: 5, gap: 2,    // days: 0 = Chủ nhật; gap: giây nghỉ giữa hai bài
+  start: '16:00', end: '16:20', days: [1, 2, 3, 4, 5], lockMin: 5, gap: 2,    // days: 0 = Chủ nhật; gap: giây nghỉ giữa hai bài
   maxB64: 14 * 1024 * 1024, maxSeconds: 360,                                  // file 10 MB (base64 ~13,4 MB), bài ≤ 6 phút
   expireDays: 7, keepDays: 60                                                 // chờ quá 7 ngày thì hết hạn; xoá file sau 60 ngày
 };

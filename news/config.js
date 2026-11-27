@@ -47,7 +47,7 @@ window.VTNEWS_CONFIG = {
   // Nhạc giải lao (tab Gửi nhạc theo yêu cầu, news/nhac.html, tv/music.js). Giờ phát và luật xếp hàng thật nằm ở
   // MUSIC trong apps-script/news.gs; đổi ở đó thì sửa cả chữ ở đây cho khớp.
   MUSIC: {
-    slot: '16:00 – 16:30',
+    slot: '16:00 – 16:20',
     maxMB: 10, maxMinutes: 6, message: 90, title: 80, artist: 60,
     rules: [
       '<b>Không giới hạn</b> số bài mỗi người, mỗi phòng. Các phòng phát xen kẽ, trong phòng bài duyệt trước phát trước.',
